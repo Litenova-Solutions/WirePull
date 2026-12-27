@@ -6,10 +6,10 @@ section: "net"
 priority: "optional"
 maintainer: "LiteNova Solutions <info@litenova.solutions>"
 description: |
-  Native AOT parallel download manager for Linux built on DirectPixels.
-  WirePull combines a work-stealing multi-segment HTTP/HTTPS transfer engine,
-  crash-safe CRC32 resume sidecars, a native Wayland UI, and Chromium browser
-  integration in a single standalone executable.
+  Maximum-speed Native AOT HTTP/HTTPS download manager for Linux.
+  WirePull saturates links with independent TCP/TLS lanes, dynamic work-stealing
+  range bisection, lock-free preallocated disk writes, CRC32 crash-safe resume,
+  D-Bus tray and notifications, and Chromium browser integration in one 7.5 MiB binary.
 vendor: "LiteNova Solutions"
 homepage: "https://github.com/Litenova-Solutions/WirePull"
 license: "MIT"

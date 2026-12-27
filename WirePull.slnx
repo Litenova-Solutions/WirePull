@@ -13,4 +13,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/WirePull.Tests/WirePull.Tests.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/WirePull.Benchmarks/WirePull.Benchmarks.csproj" />
+  </Folder>
 </Solution>
