@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WirePull.Workbench</RootNamespace>
+    <AssemblyName>WirePull.Workbench</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WirePull.Workbench.Abstractions\WirePull.Workbench.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WirePull.Transfers.Abstractions/WirePull.Transfers.Abstractions.csproj" />
+    <Project Path="src/WirePull.Transfers/WirePull.Transfers.csproj" />
+    <Project Path="src/WirePull.Catalog.Abstractions/WirePull.Catalog.Abstractions.csproj" />
+    <Project Path="src/WirePull.Catalog/WirePull.Catalog.csproj" />
+    <Project Path="src/WirePull.Bridge.Abstractions/WirePull.Bridge.Abstractions.csproj" />
+    <Project Path="src/WirePull.Bridge/WirePull.Bridge.csproj" />
+    <Project Path="src/WirePull.Workbench.Abstractions/WirePull.Workbench.Abstractions.csproj" />
+    <Project Path="src/WirePull.Workbench/WirePull.Workbench.csproj" />
+    <Project Path="src/WirePull.Linux/WirePull.Linux.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WirePull.Tests/WirePull.Tests.csproj" />
+  </Folder>
+</Solution>

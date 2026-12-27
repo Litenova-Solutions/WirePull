@@ -1,0 +1,216 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (e.g. 0.1.0)"
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  prepare:
+    name: Prepare release metadata
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Resolve and validate version and tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+            TAG="v${VERSION}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#v}"
+          fi
+
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid semantic version: $VERSION" >&2
+            exit 1
+          fi
+
+          PROPS_VERSION=$(sed -n 's|.*<VersionPrefix>\([^<]*\)</VersionPrefix>.*|\1|p' src/Directory.Build.props | head -n 1 | tr -d '[:space:]')
+          BASE_VERSION="${VERSION%%-*}"
+          if [ "$PROPS_VERSION" != "$BASE_VERSION" ]; then
+            echo "Version mismatch: release tag base is '$BASE_VERSION' but src/Directory.Build.props has '$PROPS_VERSION'." >&2
+            exit 1
+          fi
+
+          IS_PRERELEASE="false"
+          if [[ "$VERSION" == *-* ]]; then
+            IS_PRERELEASE="true"
+          elif ! grep -q "^## \[${VERSION}\]" CHANGELOG.md; then
+            echo "CHANGELOG.md is missing an entry for '## [${VERSION}]'." >&2
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
+
+  build-linux:
+    name: Package Linux (${{ matrix.rid }})
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            nfpm_bin_arch: x86_64
+            runner: ubuntu-latest
+          - rid: linux-arm64
+            nfpm_bin_arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Linux Native AOT build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang \
+            zlib1g-dev \
+            libfreetype6 \
+            libfontconfig1 \
+            fonts-dejavu-core
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build and test solution
+        run: |
+          dotnet build WirePull.slnx -c Release --warnaserror -p:Version="${{ needs.prepare.outputs.version }}"
+          dotnet test tests/WirePull.Tests/WirePull.Tests.csproj -c Release --no-build
+
+      - name: Install nFPM and build .tar.gz, .deb, and .rpm packages
+        env:
+          NFPM_VERSION: "2.49.2"
+          NFPM_BIN_ARCH: ${{ matrix.nfpm_bin_arch }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/nfpm"
+          curl -fsSL "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_Linux_${NFPM_BIN_ARCH}.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/nfpm" nfpm
+          export PATH="$RUNNER_TEMP/nfpm:$PATH"
+          ./packaging/linux/build-packages.sh "$VERSION"
+
+      - name: Smoke test published binary
+        run: |
+          BIN="./artifacts/publish/${{ matrix.rid }}/wirepull"
+          "$BIN" --help
+          "$BIN" --dump-frame /tmp/smoke-workbench.ppm --theme dark --demo
+          "$BIN" --dump-frame /tmp/smoke-dialog.ppm --theme dark --demo --transfer-dialog
+          test -s /tmp/smoke-workbench.ppm
+          test -s /tmp/smoke-dialog.ppm
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.rid }}
+          path: artifacts/packages/*
+
+  publish:
+    name: Publish GitHub Release
+    needs: [prepare, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download Linux package artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Pack Chromium extension zip
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zip
+          ./extensions/chromium/pack.sh
+          cp artifacts/wirepull-chromium-extension.zip "release-assets/wirepull-chromium-extension-${VERSION}.zip"
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-assets
+        run: |
+          LC_ALL=C sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: release-assets/*
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          awk -v ver="## [${VERSION}]" '
+            index($0, ver) == 1 { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+
+          if [ ! -s release-notes.md ]; then
+            echo "WirePull v${VERSION} release." > release-notes.md
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: WirePull ${{ needs.prepare.outputs.tag }}
+          body_path: release-notes.md
+          prerelease: ${{ needs.prepare.outputs.is_prerelease }}
+          files: release-assets/*
+
+      - name: Mint GitHub App token for package repository dispatch
+        id: packages-app-token
+        if: ${{ needs.prepare.outputs.is_prerelease == 'false' && vars.PACKAGES_APP_CLIENT_ID != '' }}
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PACKAGES_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
+          owner: Litenova-Solutions
+          repositories: packages
+
+      - name: Trigger LiteNova package repository publish
+        if: ${{ needs.prepare.outputs.is_prerelease == 'false' }}
+        env:
+          DISPATCH_TOKEN: ${{ steps.packages-app-token.outputs.token || secrets.PACKAGES_DISPATCH_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          if [ -z "${DISPATCH_TOKEN:-}" ]; then
+            echo "Neither PACKAGES_APP_CLIENT_ID/PACKAGES_APP_PRIVATE_KEY nor PACKAGES_DISPATCH_TOKEN is configured; packages repo will sync on schedule or manual dispatch."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${DISPATCH_TOKEN}" \
+            https://api.github.com/repos/Litenova-Solutions/packages/dispatches \
+            -d "{\"event_type\":\"publish-release\",\"client_payload\":{\"repo\":\"${GITHUB_REPOSITORY}\",\"tag\":\"${TAG}\"}}"

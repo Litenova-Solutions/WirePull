@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, Test, AOT Publish & Smoke (linux-x64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Linux Native AOT build tools and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang \
+            zlib1g-dev \
+            libfreetype6 \
+            libfontconfig1 \
+            fonts-dejavu-core \
+            desktop-file-utils \
+            zip
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build solution (Release, warnings as errors)
+        run: dotnet build WirePull.slnx -c Release --warnaserror
+
+      - name: Run xUnit tests
+        run: dotnet test tests/WirePull.Tests/WirePull.Tests.csproj -c Release --no-build --verbosity normal
+
+      - name: Publish Native AOT binary (linux-x64)
+        run: >
+          dotnet publish src/WirePull.Linux/WirePull.Linux.csproj
+          -r linux-x64
+          -c Release
+          -o artifacts/publish/linux-x64
+
+      - name: Validate desktop entry and Chromium extension archive
+        run: |
+          desktop-file-validate packaging/linux/solutions.litenova.wirepull.desktop
+          ./extensions/chromium/pack.sh
+          test -s artifacts/wirepull-chromium-extension.zip
+
+      - name: Run headless Native AOT smoke dumps and footprint summary
+        run: |
+          BIN="./artifacts/publish/linux-x64/wirepull"
+          test -x "$BIN"
+          "$BIN" --help
+          "$BIN" --dump-frame /tmp/wirepull-dark.ppm --theme dark --demo
+          "$BIN" --dump-frame /tmp/wirepull-light.ppm --theme light --demo
+          "$BIN" --dump-frame /tmp/wirepull-dialog-active.ppm --theme dark --demo --transfer-dialog
+          "$BIN" --dump-frame /tmp/wirepull-dialog-done.ppm --theme dark --demo --transfer-dialog --completed
+          test -s /tmp/wirepull-dark.ppm
+          test -s /tmp/wirepull-light.ppm
+          test -s /tmp/wirepull-dialog-active.ppm
+          test -s /tmp/wirepull-dialog-done.ppm
+          SIZE=$(du -h "$BIN" | awk '{print $1}')
+          BYTES=$(stat -c%s "$BIN")
+          echo "### Native AOT Binary Summary (linux-x64)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Size: **$SIZE** ($BYTES bytes)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          ldd "$BIN" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

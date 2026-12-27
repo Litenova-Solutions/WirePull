@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WirePull</title>
+  <link rel="icon" type="image/png" href="icons/icon-32.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #081121;
+      --panel: #0d182c;
+      --inset: #13223d;
+      --border: #1e3256;
+      --border-input: #556a8d;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --deep: #0f1b33;
+      --saffron: #efa73a;
+      --cta-start: #f3b149;
+      --cta-end: #efa73a;
+      --ok: #52d6a8;
+      --err: #f57d91;
+    }
+    body {
+      margin: 0;
+      padding: 12px;
+      width: 336px;
+      background: var(--bg);
+      color: var(--text);
+      font: 450 13px/1.4 "Manrope", system-ui, -apple-system, sans-serif;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .brand .pull {
+      color: var(--saffron);
+    }
+    .status {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 78px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      padding: 8px;
+      font: 12px/1.35 "JetBrains Mono", ui-monospace, monospace;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--saffron);
+    }
+    button.primary {
+      margin-top: 8px;
+      width: 100%;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--cta-start) 0%, var(--cta-end) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: var(--deep);
+      font: 700 13px/1.2 "Manrope", system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+    }
+    button.primary:hover {
+      filter: brightness(1.04);
+    }
+    button.primary:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+    .hint-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      flex: 1;
+    }
+    button.copy-btn {
+      display: none;
+      flex-shrink: 0;
+      padding: 4px 8px;
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      background: var(--inset);
+      color: var(--text);
+      font: 600 11px/1.2 "Manrope", system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+    }
+    button.copy-btn.visible {
+      display: inline-block;
+    }
+    button.copy-btn:hover {
+      border-color: var(--saffron);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <span class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" aria-hidden="true">
+          <path fill="#F6F7FA" fill-rule="evenodd" d="M64 0H14A14 14 0 0 0 0 14V226A14 14 0 0 0 14 240H226A14 14 0 0 0 240 226V14A14 14 0 0 0 226 0H176V20H217A3 3 0 0 1 220 23V217A3 3 0 0 1 217 220H23A3 3 0 0 1 20 217V23A3 3 0 0 1 23 20H64ZM44 166H64V184H176V166H196V204H44Z"/>
+          <path fill="#EFA73A" d="M92 0H112V134L120 142L128 134V0H148V114L164 98H192.3L120 170.3L47.7 98H76L92 114Z"/>
+        </svg>
+        <span>Wire<span class="pull">Pull</span></span>
+      </span>
+      <span id="status" class="status">Checking...</span>
+    </div>
+    <textarea id="urls" placeholder="Paste one or more HTTP/HTTPS URLs..."></textarea>
+    <button id="send" class="primary" type="button">Download with WirePull</button>
+    <div class="hint-row">
+      <div id="hint" class="hint"></div>
+      <button id="copyCmd" class="copy-btn" type="button">Copy Cmd</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

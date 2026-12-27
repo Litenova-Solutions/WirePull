@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>WirePull.Linux</RootNamespace>
+    <AssemblyName>wirepull</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StripSymbols>true</StripSymbols>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DirectPixels.Wayland" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WirePull.Transfers.Abstractions\WirePull.Transfers.Abstractions.csproj" />
+    <ProjectReference Include="..\WirePull.Transfers\WirePull.Transfers.csproj" />
+    <ProjectReference Include="..\WirePull.Catalog.Abstractions\WirePull.Catalog.Abstractions.csproj" />
+    <ProjectReference Include="..\WirePull.Catalog\WirePull.Catalog.csproj" />
+    <ProjectReference Include="..\WirePull.Bridge.Abstractions\WirePull.Bridge.Abstractions.csproj" />
+    <ProjectReference Include="..\WirePull.Bridge\WirePull.Bridge.csproj" />
+    <ProjectReference Include="..\WirePull.Workbench.Abstractions\WirePull.Workbench.Abstractions.csproj" />
+    <ProjectReference Include="..\WirePull.Workbench\WirePull.Workbench.csproj" />
+  </ItemGroup>
+</Project>

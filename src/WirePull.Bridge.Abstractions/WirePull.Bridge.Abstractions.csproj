@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WirePull.Bridge.Abstractions</RootNamespace>
+    <AssemblyName>WirePull.Bridge.Abstractions</AssemblyName>
+  </PropertyGroup>
+</Project>

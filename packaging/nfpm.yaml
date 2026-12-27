@@ -1,0 +1,103 @@
+name: "wirepull"
+arch: "${WIREPULL_ARCH}"
+platform: "linux"
+version: "${WIREPULL_VERSION}"
+section: "net"
+priority: "optional"
+maintainer: "LiteNova Solutions <info@litenova.solutions>"
+description: |
+  Native AOT parallel download manager for Linux built on DirectPixels.
+  WirePull combines a work-stealing multi-segment HTTP/HTTPS transfer engine,
+  crash-safe CRC32 resume sidecars, a native Wayland UI, and Chromium browser
+  integration in a single standalone executable.
+vendor: "LiteNova Solutions"
+homepage: "https://github.com/Litenova-Solutions/WirePull"
+license: "MIT"
+
+overrides:
+  deb:
+    depends:
+      - libwayland-client0
+      - libxkbcommon0
+      - libfreetype6
+      - libfontconfig1
+  rpm:
+    depends:
+      - libwayland-client
+      - libxkbcommon
+      - freetype
+      - fontconfig
+
+contents:
+  - src: packaging/stage/wirepull
+    dst: /usr/bin/wirepull
+    file_info:
+      mode: 0755
+  - src: packaging/linux/solutions.litenova.wirepull.desktop
+    dst: /usr/share/applications/solutions.litenova.wirepull.desktop
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/licenses/wirepull/LICENSE
+    file_info:
+      mode: 0644
+  - src: PRIVACY.md
+    dst: /usr/share/doc/wirepull/PRIVACY.md
+    file_info:
+      mode: 0644
+  - src: packaging/linux/solutions.litenova.wirepull.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/solutions.litenova.wirepull.svg
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/wirepull-16.png
+    dst: /usr/share/icons/hicolor/16x16/apps/solutions.litenova.wirepull.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/wirepull-32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/solutions.litenova.wirepull.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/wirepull-48.png
+    dst: /usr/share/icons/hicolor/48x48/apps/solutions.litenova.wirepull.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/wirepull-128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/solutions.litenova.wirepull.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/wirepull-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/solutions.litenova.wirepull.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/wirepull-512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/solutions.litenova.wirepull.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/wirepull-256.png
+    dst: /usr/share/pixmaps/solutions.litenova.wirepull.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/native-messaging/solutions.litenova.wirepull.json
+    dst: /etc/opt/chrome/native-messaging-hosts/solutions.litenova.wirepull.json
+    file_info:
+      mode: 0644
+  - src: packaging/linux/native-messaging/solutions.litenova.wirepull.json
+    dst: /etc/chromium/native-messaging-hosts/solutions.litenova.wirepull.json
+    file_info:
+      mode: 0644
+  - src: packaging/linux/native-messaging/solutions.litenova.wirepull.json
+    dst: /etc/brave/native-messaging-hosts/solutions.litenova.wirepull.json
+    file_info:
+      mode: 0644
+  - src: packaging/linux/native-messaging/solutions.litenova.wirepull.json
+    dst: /etc/vivaldi/native-messaging-hosts/solutions.litenova.wirepull.json
+    file_info:
+      mode: 0644
+  - src: packaging/linux/native-messaging/solutions.litenova.wirepull.json
+    dst: /etc/opt/edge/native-messaging-hosts/solutions.litenova.wirepull.json
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: packaging/linux/postinstall.sh
+  postremove: packaging/linux/postinstall.sh

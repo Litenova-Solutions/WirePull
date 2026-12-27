@@ -1,0 +1,9 @@
+{
+  "name": "solutions.litenova.wirepull",
+  "description": "WirePull Native AOT Download Manager Bridge",
+  "path": "/usr/bin/wirepull",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://gelojoplgdnholgoehmidliobjbpfakp/"
+  ]
+}

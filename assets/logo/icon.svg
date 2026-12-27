@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="WirePull">
+  <title>WirePull</title>
+  <rect width="240" height="240" fill="#0F1B33"/>
+  <g transform="translate(30 30) scale(0.75)">
+    <path fill="#F6F7FA" fill-rule="evenodd" d="M68 0H14A14 14 0 0 0 0 14V226A14 14 0 0 0 14 240H226A14 14 0 0 0 240 226V14A14 14 0 0 0 226 0H172V16H220A4 4 0 0 1 224 20V220A4 4 0 0 1 220 224H20A4 4 0 0 1 16 220V20A4 4 0 0 1 20 16H68ZM48 172H64V188H176V172H192V204H48Z"/><path fill="#EFA73A" d="M96 0H112V140L120 148L128 140V0H144V124L164 104H186.6L120 170.6L53.4 104H76L96 124Z"/>
+  </g>
+</svg>

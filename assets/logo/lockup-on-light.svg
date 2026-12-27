@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="WirePull">
+  <title>WirePull</title>
+  <path fill="#0F1B33" fill-rule="evenodd" d="M68 0H14A14 14 0 0 0 0 14V226A14 14 0 0 0 14 240H226A14 14 0 0 0 240 226V14A14 14 0 0 0 226 0H172V16H220A4 4 0 0 1 224 20V220A4 4 0 0 1 220 224H20A4 4 0 0 1 16 220V20A4 4 0 0 1 20 16H68ZM48 172H64V188H176V172H192V204H48Z"/><path fill="#EFA73A" d="M96 0H112V140L120 148L128 140V0H144V124L164 104H186.6L120 170.6L53.4 104H76L96 124Z"/>
+  <text x="292" y="148" font-family="Manrope, system-ui, -apple-system, sans-serif" font-size="84" font-weight="700" letter-spacing="-1.8"><tspan fill="#0F1B33">Wire</tspan><tspan fill="#0F1B33">Pull</tspan></text>
+</svg>

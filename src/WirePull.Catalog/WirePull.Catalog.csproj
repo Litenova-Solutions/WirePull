@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WirePull.Catalog</RootNamespace>
+    <AssemblyName>WirePull.Catalog</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WirePull.Catalog.Abstractions\WirePull.Catalog.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

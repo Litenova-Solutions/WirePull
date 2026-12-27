@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>WirePull.Bridge</RootNamespace>
+    <AssemblyName>WirePull.Bridge</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WirePull.Bridge.Abstractions\WirePull.Bridge.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

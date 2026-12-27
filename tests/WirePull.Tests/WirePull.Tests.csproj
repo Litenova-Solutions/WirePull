@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WirePull.Transfers.Abstractions\WirePull.Transfers.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\WirePull.Transfers\WirePull.Transfers.csproj" />
+    <ProjectReference Include="..\..\src\WirePull.Catalog.Abstractions\WirePull.Catalog.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\WirePull.Catalog\WirePull.Catalog.csproj" />
+    <ProjectReference Include="..\..\src\WirePull.Bridge.Abstractions\WirePull.Bridge.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\WirePull.Bridge\WirePull.Bridge.csproj" />
+    <ProjectReference Include="..\..\src\WirePull.Workbench.Abstractions\WirePull.Workbench.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\WirePull.Workbench\WirePull.Workbench.csproj" />
+  </ItemGroup>
+</Project>

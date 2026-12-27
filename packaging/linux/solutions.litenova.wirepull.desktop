@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=WirePull
+GenericName=Parallel Download Manager
+Comment=Native AOT parallel download manager for Linux
+Exec=wirepull %U
+Icon=solutions.litenova.wirepull
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=download;downloader;http;https;parallel;transfer;
+StartupNotify=true
+StartupWMClass=solutions.litenova.wirepull
