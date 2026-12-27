@@ -21,6 +21,7 @@ internal static class CliOptionsParser
         bool installHost = false;
         bool demo = false;
         bool modal = false;
+        bool about = false;
         bool transferDialog = false;
         bool completedState = false;
         bool showHelp = false;
@@ -120,6 +121,12 @@ internal static class CliOptionsParser
                 continue;
             }
 
+            if (string.Equals(arg, "--about", StringComparison.OrdinalIgnoreCase))
+            {
+                about = true;
+                continue;
+            }
+
             if (string.Equals(arg, "--transfer-dialog", StringComparison.OrdinalIgnoreCase))
             {
                 transferDialog = true;
@@ -174,6 +181,7 @@ internal static class CliOptionsParser
             ThemeOverride = theme,
             DemoMode = demo,
             ShowAddModal = modal,
+            ShowAboutDialog = about,
             DumpTransferDialog = transferDialog,
             DumpCompletedState = completedState,
             Width = width,

@@ -6,7 +6,7 @@ section: "net"
 priority: "optional"
 maintainer: "LiteNova Solutions <info@litenova.solutions>"
 description: |
-  Maximum-speed Native AOT HTTP/HTTPS download manager for Linux.
+  Fast native download manager for Linux with parallel work-stealing, ~21 ms launch, and zero idle RAM.
   WirePull saturates links with independent TCP/TLS lanes, dynamic work-stealing
   range bisection, lock-free preallocated disk writes, CRC32 crash-safe resume,
   D-Bus tray and notifications, and Chromium browser integration in one 7.5 MiB binary.

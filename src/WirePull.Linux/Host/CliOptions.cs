@@ -43,6 +43,9 @@ internal sealed class CliOptions
     /// <summary>Opens the Add URLs modal when rendering <c>--dump-frame</c>.</summary>
     public bool ShowAddModal { get; init; }
 
+    /// <summary>Opens the About WirePull dialog when rendering <c>--dump-frame</c>.</summary>
+    public bool ShowAboutDialog { get; init; }
+
     /// <summary>Renders the compact focused transfer dialog instead of the full workbench when using <c>--dump-frame</c>.</summary>
     public bool DumpTransferDialog { get; init; }
 

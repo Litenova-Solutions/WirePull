@@ -109,6 +109,14 @@ internal sealed class WorkbenchLayout
             AddModalHitRegions(scale);
             _modalHitCount = _hitRegions.Count;
         }
+        else if (session.ActiveDialog == WorkbenchDialogKind.About)
+        {
+            int modalW = Math.Min(width - Scale(40, scale), Scale(476, scale));
+            int modalH = Math.Min(height - Scale(40, scale), Scale(312, scale));
+            ModalRect = new PixelRect((width - modalW) / 2, (height - modalH) / 2, modalW, modalH);
+            AddAboutHitRegions(scale);
+            _modalHitCount = _hitRegions.Count;
+        }
         else
         {
             ModalRect = default;
@@ -209,8 +217,13 @@ internal sealed class WorkbenchLayout
         right -= winGap + winBtnW;
         _hitRegions.Add(new HitRegion(HitRegionKind.WindowMinimize, new PixelRect(right, btnY, winBtnW, btnH)));
 
-        // Separator gap before Inspector / Theme / Search
+        // Separator gap before About / Inspector / Theme / Search
         right -= Scale(16, scale);
+
+        int aboutW = Scale(54, scale);
+        right -= aboutW;
+        _hitRegions.Add(new HitRegion(HitRegionKind.ToolbarAbout, new PixelRect(right, btnY, aboutW, btnH)));
+        right -= gap;
 
         int inspW = Scale(74, scale);
         right -= inspW;
@@ -290,5 +303,23 @@ internal sealed class WorkbenchLayout
         _hitRegions.Add(new HitRegion(HitRegionKind.ModalCancel, cancelRect));
         _hitRegions.Add(new HitRegion(HitRegionKind.ModalPaste, pasteRect));
         _hitRegions.Add(new HitRegion(HitRegionKind.ModalStartPausedToggle, pausedRect));
+    }
+
+    /// <summary>Registers interactive buttons inside the About WirePull dialog.</summary>
+    /// <param name="scale">DPI scale factor.</param>
+    private void AddAboutHitRegions(float scale)
+    {
+        int pad = Scale(20, scale);
+        int btnH = Scale(32, scale);
+        int btnY = ModalRect.Bottom - pad - btnH;
+
+        int copyW = Scale(102, scale);
+        int closeW = Scale(84, scale);
+
+        PixelRect copyRect = new(ModalRect.X + pad, btnY, copyW, btnH);
+        PixelRect closeRect = new(ModalRect.Right - pad - closeW, btnY, closeW, btnH);
+
+        _hitRegions.Add(new HitRegion(HitRegionKind.AboutCopyInfo, copyRect));
+        _hitRegions.Add(new HitRegion(HitRegionKind.AboutClose, closeRect));
     }
 }

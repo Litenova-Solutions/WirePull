@@ -525,6 +525,27 @@ internal sealed class WorkbenchSession : IWorkbenchSession
     }
 
     /// <inheritdoc />
+    public void OpenAboutDialog()
+    {
+        lock (_sync)
+        {
+            _activeDialog = WorkbenchDialogKind.About;
+            _isSearchFocused = false;
+            _addUrlsError = null;
+        }
+
+        RaiseChanged();
+    }
+
+    /// <inheritdoc />
+    public string CopyAboutInfo()
+    {
+        string text = AppMetadata.Current.FormatClipboardSummary();
+        SetNotice("Copied About info to clipboard");
+        return text;
+    }
+
+    /// <inheritdoc />
     public void CloseDialog()
     {
         lock (_sync)

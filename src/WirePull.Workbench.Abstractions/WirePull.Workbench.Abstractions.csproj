@@ -8,4 +8,16 @@
     <ProjectReference Include="..\WirePull.Transfers.Abstractions\WirePull.Transfers.Abstractions.csproj" />
     <ProjectReference Include="..\WirePull.Catalog.Abstractions\WirePull.Catalog.Abstractions.csproj" />
   </ItemGroup>
+
+  <Target Name="GenerateAppVersionConstant" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_GeneratedVersionFile>$(IntermediateOutputPath)AppVersion.g.cs</_GeneratedVersionFile>
+      <_ResolvedAppVersion Condition="'$(Version)' != ''">$(Version)</_ResolvedAppVersion>
+      <_ResolvedAppVersion Condition="'$(_ResolvedAppVersion)' == ''">$(VersionPrefix)</_ResolvedAppVersion>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_GeneratedVersionFile)" Lines="// &lt;auto-generated /&gt;;namespace WirePull.Workbench.Abstractions.Models%3B;internal static class GeneratedAppVersion { public const string Value = &quot;$(_ResolvedAppVersion)&quot;%3B }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_GeneratedVersionFile)" />
+    </ItemGroup>
+  </Target>
 </Project>

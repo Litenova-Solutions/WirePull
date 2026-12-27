@@ -61,6 +61,10 @@ internal sealed class WorkbenchPainter
         {
             PaintAddUrlsModal(canvas, layout, session, colors, scale, hovered);
         }
+        else if (session.ActiveDialog == WorkbenchDialogKind.About && layout.ModalRect.Width > 0)
+        {
+            PaintAboutModal(canvas, layout, colors, scale, hovered);
+        }
 
         // Crisp 1px outer frame border around the borderless window when not maximized.
         if (windowState == WindowState.Normal)
@@ -158,6 +162,9 @@ internal sealed class WorkbenchPainter
                     break;
                 case HitRegionKind.ToolbarInspectorToggle:
                     PaintSecondaryButton(canvas, region.Bounds, "Inspector", layout.ControlRadiusPx, colors, isHover || session.IsInspectorVisible, enabled: true);
+                    break;
+                case HitRegionKind.ToolbarAbout:
+                    PaintSecondaryButton(canvas, region.Bounds, "About", layout.ControlRadiusPx, colors, isHover || session.ActiveDialog == WorkbenchDialogKind.About, enabled: true);
                     break;
                 case HitRegionKind.WindowMinimize:
                     minimizeX = region.Bounds.X;
@@ -817,6 +824,93 @@ internal sealed class WorkbenchPainter
                 case HitRegionKind.ModalSubmit:
                     string submitLabel = dlg.StartPaused ? "Add Paused" : "Download";
                     PaintPrimaryButton(canvas, region.Bounds, submitLabel, layout.ControlRadiusPx, colors, isHover);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>Paints the standard About WirePull dialog matching LiteNova's EscMark template.</summary>
+    /// <param name="canvas">Target canvas.</param>
+    /// <param name="layout">Workbench layout.</param>
+    /// <param name="colors">Active theme palette.</param>
+    /// <param name="scale">DPI scale factor.</param>
+    /// <param name="hovered">Hovered hit region.</param>
+    private void PaintAboutModal(
+        IPixelCanvas canvas,
+        WorkbenchLayout layout,
+        ThemeColors colors,
+        float scale,
+        HitRegion hovered)
+    {
+        canvas.FillRect(0, 0, canvas.Width, canvas.Height, colors.Scrim);
+
+        PixelRect card = layout.ModalRect;
+        _rounded.DrawRoundedRect(canvas, card, WorkbenchLayout.Scale(10, scale), colors.PanelBackground, colors.Border);
+
+        AppMetadata metadata = AppMetadata.Current;
+        int pad = WorkbenchLayout.Scale(22, scale);
+        int headerH = WorkbenchLayout.Scale(40, scale);
+
+        // Modal title bar matching standard desktop About header.
+        canvas.FillRect(card.X + 1, card.Y + headerH, Math.Max(0, card.Width - 2), 1, colors.Border);
+        _glyphs.DrawTextCenteredY(canvas, FontSlot.UiBold, $"About {metadata.Name}", card.X + pad, card.Y, headerH, colors.TextBright);
+
+        int y = card.Y + headerH + WorkbenchLayout.Scale(18, scale);
+        int markSize = WorkbenchLayout.Scale(24, scale);
+        _brandMark.DrawMark(canvas, new PixelRect(card.X + pad, y, markSize, markSize), colors.BrandMarkInk, colors.BrandMarkAccent);
+
+        int titleX = card.X + pad + markSize + WorkbenchLayout.Scale(10, scale);
+        int wireW = _glyphs.MeasureText(canvas, FontSlot.UiTitle, "Wire");
+        _glyphs.DrawTextCenteredY(canvas, FontSlot.UiTitle, "Wire", titleX, y, markSize, colors.TextBright);
+        int pullW = _glyphs.MeasureText(canvas, FontSlot.UiTitle, "Pull");
+        _glyphs.DrawTextCenteredY(canvas, FontSlot.UiTitle, "Pull", titleX + wireW, y, markSize, colors.BrandWordmarkAccent);
+        _glyphs.DrawTextCenteredY(canvas, FontSlot.MonoRegular, $"  v{metadata.Version}", titleX + wireW + pullW + WorkbenchLayout.Scale(2, scale), y, markSize, colors.TextMuted);
+
+        y += markSize + WorkbenchLayout.Scale(12, scale);
+        _glyphs.DrawText(canvas, FontSlot.UiRegular, metadata.Tagline, card.X + pad, y, colors.TextPrimary, card.Width - (2 * pad));
+
+        y += WorkbenchLayout.Scale(22, scale);
+        _glyphs.DrawText(canvas, FontSlot.UiBold, metadata.Vendor, card.X + pad, y, colors.InfoForeground, card.Width - (2 * pad));
+
+        y += WorkbenchLayout.Scale(26, scale);
+        canvas.FillRect(card.X + pad, y, Math.Max(0, card.Width - (2 * pad)), 1, colors.Border);
+        y += WorkbenchLayout.Scale(14, scale);
+
+        int labelColW = WorkbenchLayout.Scale(88, scale);
+        int valueX = card.X + pad + labelColW;
+        int valueMaxW = Math.Max(WorkbenchLayout.Scale(120, scale), card.Right - pad - valueX);
+        int rowStep = WorkbenchLayout.Scale(22, scale);
+
+        ReadOnlySpan<(string Key, string Value)> rows =
+        [
+            ("Runtime", metadata.Runtime),
+            ("Renderer", metadata.Renderer),
+            ("Platform", metadata.Platform),
+            ("License", metadata.License),
+        ];
+
+        for (int i = 0; i < rows.Length; i++)
+        {
+            (string key, string val) = rows[i];
+            _glyphs.DrawText(canvas, FontSlot.UiSmall, key, card.X + pad, y, colors.TextMuted);
+            _glyphs.DrawText(canvas, FontSlot.MonoRegular, val, valueX, y, colors.TextSecondary, valueMaxW);
+            y += rowStep;
+        }
+
+        int footerSepY = card.Bottom - WorkbenchLayout.Scale(64, scale);
+        canvas.FillRect(card.X + 1, footerSepY, Math.Max(0, card.Width - 2), 1, colors.Border);
+
+        for (int i = 0; i < layout.HitRegions.Count; i++)
+        {
+            HitRegion region = layout.HitRegions[i];
+            bool isHover = hovered.Kind == region.Kind;
+            switch (region.Kind)
+            {
+                case HitRegionKind.AboutCopyInfo:
+                    PaintSecondaryButton(canvas, region.Bounds, "Copy Info", layout.ControlRadiusPx, colors, isHover, enabled: true);
+                    break;
+                case HitRegionKind.AboutClose:
+                    PaintPrimaryButton(canvas, region.Bounds, "Close", layout.ControlRadiusPx, colors, isHover);
                     break;
             }
         }

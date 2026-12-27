@@ -58,6 +58,10 @@ internal static class WirePullApplication
         {
             session.OpenAddUrlsDialog("https://releases.ubuntu.com/24.04.2/ubuntu-24.04.2-desktop-amd64.iso\nhttps://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.13.4.tar.xz");
         }
+        else if (options.ShowAboutDialog)
+        {
+            session.OpenAboutDialog();
+        }
 
         int physW = (int)MathF.Round(options.Width * options.DumpScale);
         int physH = (int)MathF.Round(options.Height * options.DumpScale);
@@ -685,7 +689,13 @@ internal static class WirePullApplication
                         case WindowEvent.PointerButtonDown down when down.Button == PointerButton.Primary:
                         {
                             HitRegion hit = layout.HitTest(down.X, down.Y);
-                            if (hit.Kind == HitRegionKind.None && down.ClickCount >= 2 && layout.IsDraggableTopBarPoint(down.X, down.Y))
+                            if (session.ActiveDialog == WorkbenchDialogKind.About
+                                && hit.Kind == HitRegionKind.None
+                                && (down.X < layout.ModalRect.X || down.X >= layout.ModalRect.Right || down.Y < layout.ModalRect.Y || down.Y >= layout.ModalRect.Bottom))
+                            {
+                                session.CloseDialog();
+                            }
+                            else if (hit.Kind == HitRegionKind.None && down.ClickCount >= 2 && layout.IsDraggableTopBarPoint(down.X, down.Y))
                             {
                                 window.Chrome.ToggleMaximize();
                             }
@@ -791,6 +801,15 @@ internal static class WirePullApplication
             case HitRegionKind.ToolbarInspectorToggle:
                 session.ToggleInspector();
                 break;
+            case HitRegionKind.ToolbarAbout:
+                session.OpenAboutDialog();
+                break;
+            case HitRegionKind.AboutCopyInfo:
+                window.Clipboard.SetText(session.CopyAboutInfo());
+                break;
+            case HitRegionKind.AboutClose:
+                session.CloseDialog();
+                break;
             case HitRegionKind.WindowMinimize:
                 window.Chrome.Minimize();
                 break;
@@ -882,6 +901,20 @@ internal static class WirePullApplication
     {
         bool ctrl = (keyDown.Modifiers & WindowKeyModifiers.Control) != 0;
         bool shift = (keyDown.Modifiers & WindowKeyModifiers.Shift) != 0;
+
+        if (session.ActiveDialog == WorkbenchDialogKind.About)
+        {
+            if (keyDown.Key is WindowKey.Escape or WindowKey.Enter)
+            {
+                session.CloseDialog();
+            }
+            else if (keyDown.Key == WindowKey.C)
+            {
+                window.Clipboard.SetText(session.CopyAboutInfo());
+            }
+
+            return;
+        }
 
         if (session.ActiveDialog == WorkbenchDialogKind.AddUrls)
         {

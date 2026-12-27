@@ -125,6 +125,13 @@ public interface IWorkbenchSession
     /// <param name="prefillText">Optional text containing one or more URLs.</param>
     void OpenAddUrlsDialog(string? prefillText = null);
 
+    /// <summary>Opens the About WirePull dialog.</summary>
+    void OpenAboutDialog();
+
+    /// <summary>Formats the About dialog summary for clipboard copy and updates the status notice.</summary>
+    /// <returns>Plain-text About metadata summary.</returns>
+    string CopyAboutInfo();
+
     /// <summary>Closes any open modal dialog.</summary>
     void CloseDialog();
 

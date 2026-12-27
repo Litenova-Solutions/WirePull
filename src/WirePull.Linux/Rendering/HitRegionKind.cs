@@ -61,4 +61,13 @@ internal enum HitRegionKind : byte
 
     /// <summary>Add URLs modal Paste from clipboard button.</summary>
     ModalPaste = 18,
+
+    /// <summary>Top bar button opening the About WirePull dialog.</summary>
+    ToolbarAbout = 19,
+
+    /// <summary>About dialog Copy Info button.</summary>
+    AboutCopyInfo = 20,
+
+    /// <summary>About dialog Close button.</summary>
+    AboutClose = 21,
 }

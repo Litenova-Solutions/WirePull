@@ -199,4 +199,30 @@ public sealed class WorkbenchSessionTests : IDisposable
         Assert.NotNull(session.SelectedDownload);
         Assert.Equal(ids[0], session.SelectedDownload.Id);
     }
+
+    [Fact]
+    public async Task WorkbenchSession_AboutDialogMetadataAndCopyInfoFollowStandardTemplate()
+    {
+        CatalogPaths paths = new()
+        {
+            CatalogFilePath = Path.Combine(_tempDir, "catalog.json"),
+            SettingsFilePath = Path.Combine(_tempDir, "settings.json"),
+        };
+
+        IDownloadCatalogStore store = DownloadCatalogStoreFactory.CreateDefault().Create(paths);
+        await using IDownloadEngine engine = DownloadEngineFactory.CreateDefault().Create();
+        IWorkbenchSession session = WorkbenchFactory.CreateDefault().Create(engine, store, restorePersistedEntries: false);
+
+        session.OpenAboutDialog();
+        Assert.Equal(WorkbenchDialogKind.About, session.ActiveDialog);
+
+        string summary = session.CopyAboutInfo();
+        Assert.Contains("WirePull 0.1.0", summary, StringComparison.Ordinal);
+        Assert.Contains("Developed by LiteNova Solutions", summary, StringComparison.Ordinal);
+        Assert.Contains("Runtime: .NET 11 Native AOT", summary, StringComparison.Ordinal);
+        Assert.Contains("License: MIT", summary, StringComparison.Ordinal);
+
+        session.CloseDialog();
+        Assert.Equal(WorkbenchDialogKind.None, session.ActiveDialog);
+    }
 }

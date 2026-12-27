@@ -11,7 +11,7 @@ Run `./extensions/chromium/pack.sh` and upload:
 ## Store Listing Fields
 
 - **Name:** `WirePull Download Manager`
-- **Summary (132 chars max):** `Pull files at maximum HTTP/HTTPS speed: send links, media, and URL lists from your browser to the local WirePull native app.`
+- **Summary (132 chars max):** `Send links, media, and URL lists from your browser to WirePull, a fast native download manager with parallel work-stealing.`
 - **Category:** `Productivity` (or `Tools` on Edge Add-ons)
 - **Language:** `English`
 - **Official URL / Homepage:** `https://github.com/Litenova-Solutions/WirePull`
@@ -21,7 +21,7 @@ Run `./extensions/chromium/pack.sh` and upload:
 ### Detailed Description
 
 ```text
-WirePull Download Manager connects Chromium-family browsers (Chrome, Chromium, Brave, Vivaldi, and Edge) to the local WirePull Native AOT download manager for maximum HTTP/HTTPS download speed.
+WirePull Download Manager connects Chromium-family browsers (Chrome, Chromium, Brave, Vivaldi, and Edge) to WirePull, a fast native download manager for Linux with parallel work-stealing.
 
 Features:
 - Right-click any link, image, video, or audio element and choose "Download with WirePull".

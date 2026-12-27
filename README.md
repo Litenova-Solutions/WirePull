@@ -5,7 +5,7 @@
     <img src="assets/logo/png/lockup-on-light-480h.png" alt="WirePull" height="72">
   </picture>
 
-  <p><strong>Maximum-speed Native AOT download manager for Linux: multi-lane work-stealing HTTP/HTTPS, 7.5 MiB single binary, ~21 ms launch, and 0 MB idle RAM.</strong></p>
+  <p><strong>Fast native download manager for Linux with parallel work-stealing, ~21 ms launch, and zero idle RAM.</strong></p>
 
   <p>
     <a href="https://github.com/Litenova-Solutions/WirePull/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Litenova-Solutions/WirePull/ci.yml?branch=main&label=CI&labelColor=0F1B33" alt="CI"></a>
@@ -27,11 +27,11 @@
 
 <br>
 
-WirePull is built to pull files from HTTP and HTTPS servers at maximum line speed without Electron, JVM, Python, Qt, GTK, or an external `aria2c` daemon sitting in RAM. Instead of a single browser stream or static fixed-chunk splits that stall at 95%, one `7.5 MiB` standalone Native AOT binary (linking only `libc` and `libm`) opens independent TCP/TLS lanes on the first `GET`, dynamically steals work from slow tail connections, writes directly to preallocated disk offsets with zero 99% chunk-merge delay, wakes in `~21 ms` on browser right-click, and exits back to `0 MB` RAM when idle.
+WirePull is a native Linux download manager built to saturate your connection without Electron, JVM, Python, Qt, GTK, or an external `aria2c` daemon sitting in RAM. One `7.5 MiB` standalone Native AOT binary (linking only `libc` and `libm`) opens independent TCP/TLS lanes on the first `GET`, steals work from slow tail connections so downloads do not stall at 95%, writes directly to preallocated disk offsets with zero chunk-merge delay, wakes in `~21 ms` on browser right-click, and exits back to `0 MB` RAM when idle.
 
 ## Features
 
-- **Maximum-throughput HTTP/HTTPS engine:** Probes size, filename, and `Accept-Ranges` on the first `GET` request (no wasted `HEAD` round-trip), isolates each worker lane on its own TCP/TLS connection pool to avoid HTTP/2 single-socket throttling, and dynamically bisects active ranges (`SegmentPlanner`) so fast lanes steal remaining bytes from slow tail connections.
+- **Parallel work-stealing HTTP/HTTPS engine:** Probes size, filename, and `Accept-Ranges` on the first `GET` request (no wasted `HEAD` round-trip), isolates each worker lane on its own TCP/TLS connection pool to avoid HTTP/2 single-socket throttling, and dynamically bisects active ranges (`SegmentPlanner`) so fast lanes steal remaining bytes from slow tail connections.
 - **Zero-copy-merge disk I/O and crash-safe resume:** Coalesces `128 KiB` socket reads into `512 KiB` pooled buffers and writes directly to exact file offsets via `RandomAccess.WriteAsync` into a preallocated `.wirepull.part` file, then finalizes atomically with `File.Move`. Segment boundaries persist every second in CRC32-checksummed `.wirepull.state` sidecars validated with `If-Range`.
 - **Single-download dialog + full Workbench:** Right-clicking a link in Chromium or running `wirepull add <url>` starts immediately in a compact progress dialog that transitions in-place to **Open File** and **Show in Folder** (`org.freedesktop.FileManager1.ShowItems`) when done. Batch captures (2+ URLs) and app launches open the full Workbench with Dark (Kohl Night) and Light (Paper) themes, live segment range map, and 60-second throughput sparkline.
 - **Zero-idle lifecycle with native D-Bus tray and notifications:** Uses `0` processes and `0 MB` RAM when idle. Closing a window mid-download keeps transfers running headlessly with a zero-dependency `libdbus-1` `StatusNotifierItem` tray icon (live speed tooltip, click to restore, right-click menu) and clickable desktop notifications (**Open File** / **Show in Folder**), exiting cleanly once all transfers finish. Optional login autostart is available via `--enable-autostart`.

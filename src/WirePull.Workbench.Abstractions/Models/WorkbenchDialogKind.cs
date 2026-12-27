@@ -10,4 +10,7 @@ public enum WorkbenchDialogKind : byte
 
     /// <summary>Batch Add URLs modal allowing one or many links to be pasted and queued.</summary>
     AddUrls = 1,
+
+    /// <summary>Standard About WirePull modal displaying version, vendor, runtime, and license metadata.</summary>
+    About = 2,
 }
