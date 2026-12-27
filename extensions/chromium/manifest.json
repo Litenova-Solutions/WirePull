@@ -4,7 +4,7 @@
   "short_name": "WirePull",
   "version": "0.1.0",
   "description": "Send links, media, and selected URL lists directly to the local WirePull desktop download manager.",
-  "homepage_url": "https://github.com/Litenova-Solutions/WirePull",
+  "homepage_url": "https://www.litenova.solutions/wirepull",
   "minimum_chrome_version": "116",
   "permissions": [
     "contextMenus",
